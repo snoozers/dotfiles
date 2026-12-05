@@ -62,3 +62,11 @@
 
 # 例：pyenvの初期化（個人PCでPython開発する場合）
 # eval "$(pyenv init -)"
+
+# ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+# Claude Code（私用PCのみ）
+# ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+# プラグイン・マーケットプレイス・フックは claude/settings.private.json に分離している。
+# 私用PCでだけ下記を有効にし、会社PCでは自動インストールされないようにする。
+# claude() { command claude --settings "$HOME/dotfiles/claude/settings.private.json" "$@"; }
