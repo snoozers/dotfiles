@@ -4,3 +4,8 @@
 .bash_history
 .DS_Store
 log/*.log
+
+# Claude Code skills: 自作スキル以外は自動取得・同期されるため管理しない
+claude/skills/*
+!claude/skills/git-commit/
+claude/skills/.aws-cli-skills.lock
