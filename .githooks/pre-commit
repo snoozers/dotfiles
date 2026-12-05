@@ -1,0 +1,4 @@
+#!/bin/bash
+
+# Claude Code の共通設定に、会社PCへ反映させたくない設定が混入していないか検査する
+exec "$(git rev-parse --show-toplevel)/bin/check_claude_settings.sh" --staged

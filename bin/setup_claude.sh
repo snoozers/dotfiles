@@ -80,6 +80,16 @@ echo ""
 chmod +x "$CLAUDE_SRC/statusline-command.sh"
 echo "✅ statusline-command.sh に実行権限を付与しました"
 
+# ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+# 3.5 ガードレール（pre-commit フック）の有効化
+# ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+# 共通の settings.json に、プラグイン等の会社PCへ反映させたくない設定が
+# 混入したままコミットされるのを防ぐ
+
+chmod +x "$DOTFILES_DIR/.githooks/pre-commit" "$DOTFILES_DIR/bin/check_claude_settings.sh"
+git -C "$DOTFILES_DIR" config core.hooksPath .githooks
+echo "✅ pre-commit フック（Claude Code 設定のガードレール）を有効にしました"
+
 echo ""
 
 # ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
