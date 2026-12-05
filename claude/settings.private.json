@@ -25,5 +25,6 @@
         "repo": "Chachamaru127/claude-code-harness"
       }
     }
-  }
+  },
+  "agentPushNotifEnabled": true
 }
