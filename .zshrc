@@ -177,7 +177,8 @@ zstyle ":chpwd:*" recent-dirs-default true
 # インライン表示でコンテキストを保持
 # ------------------------------------------------------------
 fzf-select-history() {
-  BUFFER=$(history -n -r 1 |
+  local selected
+  selected=$(history -n -r 1 |
     fzf --exact \
         --scheme=history \
         --tiebreak=index \
@@ -186,6 +187,11 @@ fzf-select-history() {
         --layout=reverse \
         --border \
         --prompt="HISTORY> ")
+  if [[ -n "$selected" ]]; then
+    # history -n は複数行コマンドの改行をリテラルな \n に変換するため、
+    # 実際の改行文字に復元する
+    BUFFER="${selected//\\n/$'\n'}"
+  fi
   CURSOR=$#BUFFER
   zle reset-prompt
 }
