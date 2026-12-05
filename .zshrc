@@ -46,6 +46,10 @@ source $ZSH/oh-my-zsh.sh
 # 基本的には.zshprofileに記述する。
 # ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
+# cmux: Claude Code 起動時に cmux 同梱の cmux-cua スキルを
+# ~/.claude/skills/cmux-cua へリンクさせる (cmux 更新に自動追従)
+export CMUX_COMPUTER_USE_INSTALL_GLOBAL_SKILL=1
+
 # ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 # エイリアス (Aliases) & 関数 (Functions)
 # ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
