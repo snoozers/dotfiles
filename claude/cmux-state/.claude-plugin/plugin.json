@@ -1,0 +1,5 @@
+{
+  "name": "cmux-state",
+  "version": "1.0.0",
+  "description": "cmux 上の Claude Code の入力待ちを表示・通知する（私用PC専用。~/.claude/skills にリンクしたPCでだけ動く）"
+}

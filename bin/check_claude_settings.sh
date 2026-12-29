@@ -87,6 +87,7 @@ if (( ${#ERRORS[@]} > 0 )); then
     done
     echo "" >&2
     echo "   対処: 該当の設定を claude/settings.private.json（私用PC専用）に移してください。" >&2
+    echo "   フックは、私用PCだけでリンクするローカルのプラグインに置いてください（例: claude/cmux-state、手順は .zshrc_local.example）。" >&2
     echo "   会社PCで使っても問題ないと確認できた設定だけ、bin/check_claude_settings.sh の許可リストに追加してください。" >&2
     exit 1
 fi
