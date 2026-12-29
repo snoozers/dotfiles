@@ -91,11 +91,16 @@ def hook():
 # ---- 判定 ----
 def judge(s, rec, waited=0):
     # 対話セッションのメインの要求は status がすぐ waiting になるので使わない（使うと承認後の実行中も 🔴 が残る）
-    asks = [a for w, a in (rec.get("asks") or {}).items()
+    asks = [(w, a) for w, a in (rec.get("asks") or {}).items()
             if not (w == "main" and s.get("kind") == "interactive")
             and time.time() - a["t"] < HOLD and not (w == "main" and waited > a["t"])]
     if asks and s.get("status") != "waiting":
-        return RED, "質問への回答待ち" if asks[0]["tool"] == "AskUserQuestion" else "許可待ち"
+        # cmux の Feed が保留している間は端末に何も出ないので、誰の要求かと、後で出ることを添える
+        who, a = asks[0]
+        m = re.fullmatch(r"a(.+)-[0-9a-f]{16}", who)   # 名前付きのサブエージェントは a<名前>-<16 桁>
+        name = "" if who == "main" else ": " + (m[1] if m else "サブエージェント")
+        return RED, "%s%s（最大2分後に端末に出ます）" % (
+            "質問への回答待ち" if a["tool"] == "AskUserQuestion" else "許可待ち", name)
     if s.get("status") == "waiting":
         return RED, {"permission prompt": "許可待ち", "input needed": "質問への回答待ち"}.get(
             s.get("waitingFor"), s.get("waitingFor") or "入力待ち")
@@ -229,7 +234,7 @@ def watch():
                 pills.pop(ws, None)
         # 通知（🔴 はすぐ、🟡 は 1 秒続いたら。同じ状態の間は 1 回だけ）
         for r in mine:
-            sid, key = r["sid"], (r["state"], r["text"] if r["state"] == RED else "")
+            sid, key = r["sid"], (r["state"], re.split("[:（]", r["text"])[0] if r["state"] == RED else "")  # 端末に出た時点で鳴らし直さない
             if r["state"] not in (RED, YELLOW):
                 told[sid] = None
                 pending.pop(sid, None)
