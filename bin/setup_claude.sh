@@ -59,18 +59,6 @@ else
     ln -snfv "$CLAUDE_SRC/statusline-command.sh" "$CLAUDE_DIR/statusline-command.sh"
 fi
 
-# skills/ ディレクトリ
-if [[ -L "$CLAUDE_DIR/skills" ]]; then
-    echo "✅ skills/ は既にシンボリックリンクです"
-else
-    if [[ -d "$CLAUDE_DIR/skills" ]]; then
-        BACKUP="$CLAUDE_DIR/skills.backup.$(date +%Y%m%d%H%M%S)"
-        echo "📋 既存の skills/ をバックアップ: $BACKUP"
-        mv "$CLAUDE_DIR/skills" "$BACKUP"
-    fi
-    ln -snfv "$CLAUDE_SRC/skills" "$CLAUDE_DIR/skills"
-fi
-
 echo ""
 
 # ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
