@@ -59,6 +59,16 @@ else
     ln -snfv "$CLAUDE_SRC/statusline-command.sh" "$CLAUDE_DIR/statusline-command.sh"
 fi
 
+# CLAUDE.md（すべてのプロジェクトに効く指示）
+# 会社の PC などで自分の CLAUDE.md を書いていることがあるので、中身が違えば変えない
+if [[ -L "$CLAUDE_DIR/CLAUDE.md" && "$(readlink "$CLAUDE_DIR/CLAUDE.md")" == "$CLAUDE_SRC/CLAUDE.md" ]]; then
+    echo "✅ CLAUDE.md は既にシンボリックリンクです"
+elif [[ ! -e "$CLAUDE_DIR/CLAUDE.md" && ! -L "$CLAUDE_DIR/CLAUDE.md" ]] || cmp -s "$CLAUDE_SRC/CLAUDE.md" "$CLAUDE_DIR/CLAUDE.md"; then
+    ln -snfv "$CLAUDE_SRC/CLAUDE.md" "$CLAUDE_DIR/CLAUDE.md"
+else
+    echo "⏭️  既存の CLAUDE.md を残しました（dotfiles のものと中身が違います）"
+fi
+
 echo ""
 
 # ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
