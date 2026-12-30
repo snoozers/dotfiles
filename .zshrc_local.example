@@ -67,11 +67,6 @@
 # Claude Code（私用PCのみ）
 # ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-# プラグイン・マーケットプレイスは claude/settings.private.json に分離している。
-# 私用PCでだけ下記を有効にし、会社PCでは自動インストールされないようにする。
-# claude() { command claude --settings "$HOME/dotfiles/claude/settings.private.json" "$@"; }
-
-# cmux の入力待ち表示（フック）は、共通設定にも settings.private.json にも入れず、ローカルのプラグインとして読み込む。
-# （cmux は claude() を自分の関数で上書きするので、上の --settings は cmux の中では効かない）
-# 私用PCでだけ、次のリンクを 1 回作る。会社PCではリンクを作らない（bin/setup_claude.sh にも入れない）。
-#   mkdir -p ~/.claude/skills && ln -sn ~/dotfiles/claude/cmux-state ~/.claude/skills/cmux-state
+# プラグインと cmux の入力待ち表示は、共通設定に入れず、私用PCでだけ有効にする。
+# setup の make profile PROFILE=private が設定するので、ここには書かない。会社PCでは何もしない。
+#   https://github.com/snoozers/setup
