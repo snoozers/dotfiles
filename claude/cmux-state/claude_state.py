@@ -24,6 +24,12 @@ LOOK = {RED: ("🔴", "bell.fill", "#FF3B30"), YELLOW: ("🟡", "text.bubble.fil
         BLUE: ("🔵", "bolt.fill", "#4C8DFF"), WHITE: ("⚪", "hourglass", "#8E8E93")}
 
 
+QUIET = dict.fromkeys(("desktop", "sound", "command", "paneFlash", "reorderWorkspace"), False)
+SETTLE = 5              # 通知を送ってから cmux の一覧に載るまで、未読の付け直しを待つ秒数
+AWAY = 60               # 入力がこの秒数なければ離席とみなし、開いている画面にも未読を付ける
+OURS = re.compile("🔴 (許可待ち|質問への回答待ち|入力待ち)|🟡 (次の指示待ち|質問あり)")  # 監視が送った通知の題名
+
+
 def run(*a):
     try:
         r = subprocess.run(a, capture_output=True, text=True, timeout=10, env=dict(os.environ, CMUX_QUIET="1"))
@@ -114,20 +120,30 @@ def judge(s, rec, waited=0):
     return (YELLOW, "質問あり（%s）" % text) if rec.get("question") else (WHITE, text)
 
 
+def away():
+    try:
+        m = re.search(r'"HIDIdleTime" = (\d+)', run("/usr/sbin/ioreg", "-c", "IOHIDSystem", "-d", "4", "-r", "-k", "HIDIdleTime"))
+        return bool(m) and int(m[1]) / 1e9 > AWAY
+    except RuntimeError:
+        return False
+
+
 def surfaces():
-    out = {}
-    def walk(o, ws):
+    out, here = {}, not away()
+    def walk(o, ws, front):
         if isinstance(o, list):
             for x in o:
-                walk(x, ws)
+                walk(x, ws, front)
         elif isinstance(o, dict):
+            if "workspaces" in o:
+                front = bool(o.get("key"))        # キー入力を受けるウィンドウ（cmux が前面でなければ false）
             if "panes" in o and "id" in o:
-                ws = o["id"]
+                ws, front = o["id"], front and bool(o.get("selected"))
             if o.get("type") == "terminal":
-                out[o["id"]] = {"ws": ws, "title": o.get("title") or ""}
+                out[o["id"]] = {"ws": ws, "title": o.get("title") or "", "seen": here and front and bool(o.get("focused"))}
             for v in o.values():
-                walk(v, ws)
-    walk(json.loads(run(CMUX, "tree", "--all", "--json", "--id-format", "both")), None)
+                walk(v, ws, front)
+    walk(json.loads(run(CMUX, "tree", "--all", "--json", "--id-format", "both")), None, False)
     return out
 
 
@@ -168,8 +184,41 @@ def snapshot(waited={}):
         st, text = judge(s, recs[s["sessionId"]], waited.get(s["sessionId"], 0))
         i = where.get(s["sessionId"])
         rows.append({"sid": s["sessionId"], "kind": s["kind"], "name": s.get("name") or "", "state": st,
-                     "text": text, "surface": i, "ws": surf[i]["ws"] if i else None})
+                     "text": text, "surface": i, "ws": surf[i]["ws"] if i else None,
+                     "seen": surf[i]["seen"] if i else False})
     return rows
+
+
+# ---- 未読バッジ ----
+def notify(r, title, **effects):
+    run(CMUX, "rpc", "notification.create", json.dumps({
+        "workspace_id": r["ws"], "surface_id": r["surface"], "title": title, "body": r["name"], "effects": effects}))
+
+
+def sync_badge(rows, mine, sent, owner, now):
+    """数字 = 未対応の 🔴 + まだ見ていない 🟡。
+    🔴 は見ても対応するまで残す（音なしで付け直す）。🟡 は見たら消えたままにする。先へ進むか終わったら消す。"""
+    live, states = {r["surface"]: r for r in mine if r["surface"]}, {r["sid"]: r["state"] for r in rows}
+    unread = {n["surface_id"]: n for n in json.loads(run(CMUX, "list-notifications", "--json")) if not n["is_read"]}
+    for sf, n in unread.items():
+        if not OURS.match(n["title"]) or (ONLY and n["workspace_id"] not in ONLY):
+            continue
+        # 表示先を一時的に見失っただけなら残す。消すのは、先へ進んだか、送ったセッションが終わったときだけ
+        state = live[sf]["state"] if sf in live else states.get(owner[sf], WHITE) if sf in owner else None
+        if state in (BLUE, WHITE):
+            try:
+                run(CMUX, "mark-notification-read", "--id", n["id"])
+                log(ev="badge", ws=n["workspace_id"][:4], v="消す")
+            except RuntimeError as e:
+                log(ev="error", e=str(e))
+    for sf, r in live.items():
+        if r["state"] == RED and sf not in unread and not r["seen"] and now - sent.get(r["sid"], 0) > SETTLE:
+            try:
+                notify(r, "%s %s" % (LOOK[RED][0], r["text"]), **QUIET)
+                sent[r["sid"]], owner[sf] = now, r["sid"]
+                log(ev="badge", ws=r["ws"][:4], v="付け直す")
+            except RuntimeError as e:
+                log(ev="error", e=str(e))
 
 
 # ---- 監視 ----
@@ -191,7 +240,7 @@ def watch():
     except OSError:
         return
     log(ev="start", pid=os.getpid())
-    pills, told, pending, waited, fails, seen, last, empty = {}, {}, {}, {}, 0, None, 0, 0
+    pills, told, pending, waited, sent, owner, fails, seen, last, empty = {}, {}, {}, {}, {}, {}, 0, None, 0, 0
     while True:
         now, st = time.time(), stamp()
         if st == seen and now - last < (TICK if pending else FULL):
@@ -246,8 +295,8 @@ def watch():
                 title = "%s %s" % (LOOK[r["state"]][0], r["text"])
                 try:
                     if r["ws"]:
-                        run(CMUX, "notify", "--title", title, "--body", r["name"], "--workspace", r["ws"],
-                            "--surface", r["surface"])
+                        notify(r, title, **({"markUnread": False} if r["seen"] else {}))  # 見ている画面には数字を付けない
+                        sent[sid], owner[r["surface"]] = now, sid
                     else:                    # どこにも表示されていない裏のセッション
                         run("/usr/bin/osascript", "-e", "on run a", "-e",
                             "display notification (item 2 of a) with title (item 1 of a)", "-e", "end run", title, r["name"])
@@ -257,6 +306,10 @@ def watch():
                 pending.pop(sid, None)
                 told[sid] = key
                 log(ev="notify", sid=sid[:8], ws=(r["ws"] or "-")[:4], title=title)
+        try:
+            sync_badge(rows, mine, sent, owner, now)
+        except (RuntimeError, ValueError) as e:
+            log(ev="error", e=str(e))
         if empty > 12:
             return log(ev="exit", why="セッションなし")
 
