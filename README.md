@@ -89,6 +89,8 @@ Linuxでセットアップスクリプトを使用する場合、以下のいず
 
 ## 🚀 セットアップ
 
+Mac の移行の途中なら、[setup の手順書](https://github.com/snoozers/setup/blob/master/docs/pc-migration.md)に沿って進めてください。
+
 ### 1. リポジトリをクローン
 
 ```bash
@@ -138,8 +140,8 @@ bash bin/setup.sh
 
 ```bash
 # Homebrewでインストール（推奨）
-brew tap homebrew/cask-fonts
-brew install font-meslo-lg-nerd-font
+# （setup の make install を実行したなら、もう入っています）
+brew install --cask font-meslo-for-powerlevel10k
 
 # または他のNerd Fontをインストール
 brew install font-hack-nerd-font

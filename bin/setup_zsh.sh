@@ -19,11 +19,19 @@ echo ""
 # 1. Oh My Zsh のインストール
 # ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-if [[ -d "$OH_MY_ZSH_DIR" ]]; then
+if [[ -f "$OH_MY_ZSH_DIR/oh-my-zsh.sh" ]]; then
     echo "✅ Oh My Zsh は既にインストールされています: $OH_MY_ZSH_DIR"
 else
     echo "📦 Oh My Zsh をインストール中..."
-    sh -c "$(curl -fsSL https://raw.githubusercontent.com/ohmyzsh/ohmyzsh/master/tools/install.sh)" "" --unattended
+    # 取得に失敗したら、ここで止まる（sh -c "$(curl ...)" と書くと、失敗しても先へ進む）
+    INSTALLER="$(curl -fsSL https://raw.githubusercontent.com/ohmyzsh/ohmyzsh/master/tools/install.sh)"
+    # 途中で止まって残ったフォルダーがあると、インストーラーが動かないので、退避する
+    if [[ -e "$OH_MY_ZSH_DIR" ]]; then
+        BACKUP="$OH_MY_ZSH_DIR.backup.$(date +%Y%m%d%H%M%S)"
+        echo "📋 途中で止まった Oh My Zsh を退避: $BACKUP"
+        mv "$OH_MY_ZSH_DIR" "$BACKUP"
+    fi
+    sh -c "$INSTALLER" "" --unattended
     echo "✅ Oh My Zsh のインストール完了"
 fi
 
