@@ -122,6 +122,11 @@ echo ""
 echo "✔ 共通の設定が入りました"
 if [[ "$OSTYPE" == darwin* ]]; then
     echo "→ 次: 新しいターミナルを開き、cd ~/setup/mac && make check PROFILE=private（会社の PC は PROFILE=work）"
+elif ! command -v zsh &> /dev/null; then
+    echo "→ 次: zsh がないので、README のトラブルシューティングを見て入れ、もう一度 bash ~/dotfiles/bin/setup.sh"
 else
-    echo "→ 次: 新しいターミナルを開く（すぐ使うなら exec zsh）"
+    echo "→ 次: exec zsh（この画面を zsh に切り替える）"
+    if [[ "$(basename "${SHELL:-}")" != zsh ]]; then
+        echo "  ログインしたときから zsh にするなら: sudo chsh -s \"\$(command -v zsh)\" \"\$(id -un)\""
+    fi
 fi
