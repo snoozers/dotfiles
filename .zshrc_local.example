@@ -68,5 +68,10 @@
 # ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 # プラグインと cmux の入力待ち表示は、共通設定に入れず、私用PCでだけ有効にする。
-# setup の make profile PROFILE=private が設定するので、ここには書かない。会社PCでは何もしない。
+# 会社PCでは何もしない。
+#
+# 私用の Mac: setup の make profile PROFILE=private が設定するので、ここには書かない。
 #   https://github.com/snoozers/setup
+#
+# 私用の Linux（EC2 など）: プラグインを使うなら、次の行を有効にする（cmux の入力待ち表示は Mac だけ）。
+# claude() { command claude --settings "$HOME/dotfiles/claude/settings.private.json" "$@"; }

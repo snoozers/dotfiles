@@ -332,6 +332,9 @@ brew install zsh
 
 ```bash
 chsh -s $(which zsh)
+
+# パスワードのないユーザー（EC2 の Ubuntu など）の場合
+sudo chsh -s "$(command -v zsh)" "$(id -un)"
 ```
 
 変更後、一度ログアウトして再ログインすると zsh が有効になります。
