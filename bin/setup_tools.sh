@@ -172,16 +172,6 @@ else
     if command -v zsh &> /dev/null; then
         echo "✅ zsh のインストール完了"
         zsh --version
-
-        # デフォルトシェル変更の提案
-        CURRENT_SHELL=$(basename "$SHELL")
-        if [[ "$CURRENT_SHELL" != "zsh" ]]; then
-            echo ""
-            echo "💡 デフォルトシェルを zsh に変更する場合："
-            echo "   $ chsh -s \$(which zsh)"
-            echo ""
-            echo "   変更後、一度ログアウトして再ログインすると zsh が有効になります。"
-        fi
     else
         echo "❌ エラー: zsh のインストールに失敗しました"
         echo "   zshはこのdotfilesの前提条件です。"
